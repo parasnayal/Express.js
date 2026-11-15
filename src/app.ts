@@ -15,14 +15,25 @@ import authRouter from "./routes/auth.routes.ts";
 // import { restoreAuth } from "./middlewares/restoreAuth.middleware.ts";
 import { restoreJwtAuth } from "./middlewares/restoreJwtAuth.middleware.ts";
 import cookieParser from "cookie-parser";
+import { trustedOrigins } from "./config/origins.ts";
 
 const app = express();
 
 // app.use(logger);
 app.use(
   cors({
-    origin: "http://localhost:3001",
+     origin(origin, callback) {
+      if (!origin) {
+        // Non-browser requests are not granted a CORS origin.
+        callback(null, false);
+        return;
+      }
+
+      callback(null, trustedOrigins.has(origin));
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 
